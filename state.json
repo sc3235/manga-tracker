@@ -30,5 +30,13 @@
     "date": "2026-09-18",
     "next": "2026-10-18",
     "next_is_estimate": true
+  },
+  "nihao-tokyo": {
+    "id": "nihao_9",
+    "title": "9.秋雨と湖南料理",
+    "url": "https://to-ti.in/story/nihao_9",
+    "date": "2026-12-09",
+    "next": "2027-01-09",
+    "next_is_estimate": true
   }
 }
