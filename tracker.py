@@ -126,6 +126,30 @@ def fetch_shuro(site):
     return chapter, [released] if released else []
 
 
+def fetch_toti(site):
+    # トーチweb series page: the "最新話を読む" link is the newest episode
+    # (/story/<slug>_<n>), dated by the page's "'26/12/09 UPDATE". Older
+    # episodes come and go from the list, so there's no history either.
+    soup = BeautifulSoup(get(site["url"]).text, "html.parser")
+    a = soup.select_one(".page_pager .next a")
+    if not a:
+        raise ValueError("no latest episode link found")
+    title = a.select_one("span")
+    updated = soup.select_one(".work_detail time")
+    match = re.search(r"'(\d{2})/(\d{2})/(\d{2})", updated.get_text() if updated else "")
+    released = None
+    if match:
+        yy, mm, dd = map(int, match.groups())
+        released = date(2000 + yy, mm, dd).isoformat()
+    chapter = {
+        "id": a["href"].rstrip("/").rsplit("/", 1)[-1],
+        "title": (title or a).get_text(strip=True),
+        "url": a["href"],
+        "date": released,
+    }
+    return chapter, [released] if released else []
+
+
 def fetch_comicaction(site):
     # RSS for the chapter. The latest episode page announces when it turns
     # free ("2026年10月20日に無料公開予定"), which is the day the next chapter
@@ -213,6 +237,7 @@ FETCHERS = {
     "comicnettai": fetch_comicnettai,
     "mangaone": fetch_mangaone,
     "shuro": fetch_shuro,
+    "toti": fetch_toti,
     "comicaction": fetch_comicaction,
 }
 

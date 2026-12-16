@@ -31,5 +31,13 @@
     "schedule": {
       "monthly": true
     }
+  },
+  "nihao-tokyo": {
+    "name": "ニーハオ、おいしい東京日和。",
+    "type": "toti",
+    "url": "https://to-ti.in/product/nihaotokyo",
+    "schedule": {
+      "monthly": true
+    }
   }
 }

@@ -23,6 +23,7 @@ Python script that checks a set of Japanese manga pages on a schedule and sends 
 | 煙たい話 | comicnettai.com | HTML scrape; newest chapter listed first (e.g. "第49話 … 2026.09.04") | https://www.comicnettai.com/book/9 |
 | 天幕のジャードゥーガル | souffle.life | RSS (WordPress author feed). Updates on the 25th monthly. | https://souffle.life/author/tenmaku-no-ja-dougal/feed/ |
 | ボールアンドチェイン | shuro.world | HTML scrape (WordPress); page lists only the newest episode plus 第1–2話. No known schedule, assumed monthly. | https://shuro.world/manga/ballandchain/ |
+| ニーハオ、おいしい東京日和。 | to-ti.in (トーチweb) | HTML scrape (`toti`); "最新話を読む" link + page's `'YY/MM/DD UPDATE`. No known schedule, assumed monthly. | https://to-ti.in/product/nihaotokyo |
 
 ## Findings (2026-09-28)
 
@@ -33,11 +34,12 @@ Python script that checks a set of Japanese manga pages on a schedule and sends 
 - shuro (2026-10-11): `/manga/<slug>/feed/` is a comments feed and `/episode/feed/` mixes all series with no series marker, so the series page is scraped. Newest episode = highest post ID in `/episode/<id>/` links; date = the page's "最終更新". With only one date there's no gap history, so it uses schedule `{"monthly": true}` (latest + 1 month, shown as an estimate 🟡).
 - comic-action (2026-10-13): the latest episode page says when it goes free (`2026年10月20日に無料公開予定`), which matches the next chapter's release (RSS `giga:freeTermStartDate` of each chapter = next chapter's `pubDate`). The `comicaction` type reads it as a fixed next date (🟢); if the page fetch fails or the text is missing, it falls back to the gap estimate.
 - Skipping (2026-10-24): sites with a fixed next date (🟢) aren't fetched until `CHECK_DAYS_BEFORE` (1) day before it (JST), then every run until the new chapter shows up; skipped rows get 💤 after the name. `--dry-run` and `--only` always fetch. On skipped runs, schedule-based next dates are recomputed from the stored chapter date, so `sites.json` schedule edits show up right away. `dates` can be combined with other schedule keys (`{"day": 25, "dates": ["2026-11-25"]}`): after the dates pass it goes back to the regular rule. 天幕のジャードゥーガル uses this to skip October 2026.
+- toti (2026-12-15): the series page's `.page_pager .next` link ("最新話を読む") is the newest episode; id = URL slug (`nihao_9`), date = the `'26/12/09 UPDATE` in `.work_detail time`. Middle episodes are removed from the list over time, so there's no history; uses `{"monthly": true}`.
 - ntfy: published as JSON to `https://ntfy.sh/` so Japanese titles aren't sent in HTTP headers.
 
 ## Conventions
 
-- One fetcher function per site type, registered by a `type` field in `sites.json` (`rss`, `comicaction`, `comicnettai`, `mangaone`, `shuro`). Adding a site should mean editing `sites.json`, not core logic.
+- One fetcher function per site type, registered by a `type` field in `sites.json` (`rss`, `comicaction`, `comicnettai`, `mangaone`, `shuro`, `toti`). Adding a site should mean editing `sites.json`, not core logic.
 - Prefer stable identifiers (episode ID / URL) over display text for change detection.
 - Send a browser-like `User-Agent`, 20s timeouts, and a short delay between sites.
 - One site failing must not stop the others. Log the error and continue; do not overwrite that site's state on failure.
